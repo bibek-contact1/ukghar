@@ -360,7 +360,7 @@ window.UKGHAR = {
     { item: "Gym, cinema room & study hubs", included: true },
     { item: "24/7 security & support", included: true },
     { item: "Council Tax", included: true, note: "Full-time students are exempt. We'll help you get your exemption letter." },
-    { item: "TV Licence", included: false, note: "Only needed if you watch live TV or BBC iPlayer in your room (£174.50/year)." }
+    { item: "TV Licence", included: false, note: "Only needed if you watch live TV or BBC iPlayer in your room (£180/year)." }
   ],
 
   /* ---------- Video testimonials ----------
@@ -421,25 +421,25 @@ window.UKGHAR = {
       title: "Halloween Social",
       date: "2026-10-30",
       location: "All properties",
-      status: "upcoming",
+      status: "past",
       category: "Social",
       image: "https://images.unsplash.com/photo-1531058020387-3be344556be6?auto=format&fit=crop&w=900&q=70",
-      text: "Fancy dress, music, games and pizza in every common room. Best costume wins a £50 voucher."
+      text: "Fancy dress, music, games and pizza in every common room, with a £50 voucher for the best costume."
     },
     {
       title: "Thames Boat Cruise",
       date: "2026-11-14",
       location: "Departs Westminster Pier",
-      status: "upcoming",
+      status: "past",
       category: "Trip",
       image: "https://images.unsplash.com/photo-1494922275507-58dc039ed337?auto=format&fit=crop&w=900&q=70",
-      text: "Cruise past the London Eye, Tower Bridge and the O2 with your flatmates. Tickets free for residents."
+      text: "A cruise past the London Eye, Tower Bridge and the O2 with flatmates, free for residents."
     },
     {
       title: "Winter Wonderland Trip",
       date: "2026-11-28",
       location: "Hyde Park",
-      status: "upcoming",
+      status: "past",
       category: "Trip",
       image: "https://images.unsplash.com/photo-1529655683826-aba9b3e77383?auto=format&fit=crop&w=900&q=70",
       text: "A festive night out with free entry, hot chocolate and a group ride on the big wheel."
@@ -448,10 +448,10 @@ window.UKGHAR = {
       title: "Exam Season Study Sprint",
       date: "2026-12-07",
       location: "Study hubs, all properties",
-      status: "upcoming",
+      status: "past",
       category: "Wellbeing",
       image: "https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=900&q=70",
-      text: "Late-night study rooms, free coffee and snacks, plus a wellbeing session to keep stress in check."
+      text: "Late-night study rooms, free coffee and snacks, and a wellbeing session to keep stress in check."
     },
     {
       title: "Inter-House Five-a-Side Cup",
