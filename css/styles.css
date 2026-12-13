@@ -31,7 +31,7 @@
 
 /* ---------- Base ---------- */
 *, *::before, *::after { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+html { scroll-behavior: smooth; scroll-padding-top: 92px; -webkit-text-size-adjust: 100%; }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
 body {
   margin: 0;
@@ -101,7 +101,11 @@ code { background: var(--sun-soft); padding: .1em .35em; border-radius: 4px; fon
 .announce a { color: var(--sun); font-weight: 700; text-decoration: none; display: inline-flex; align-items: center; gap: 4px; }
 .announce a:hover { color: #fff; }
 
-.header { position: sticky; top: 0; z-index: 50; background: rgba(251, 248, 243, .92); backdrop-filter: saturate(160%) blur(12px); border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s; }
+/* The header's wrapper takes no box of its own, so the header can stay pinned for the whole page
+   (sticky only works inside its parent, and the wrapper would otherwise scroll away with it).
+   A near-solid background instead of a blur keeps scrolling light on phones and older laptops. */
+#site-header { display: contents; }
+.header { position: sticky; top: 0; z-index: 50; background: rgba(251, 248, 243, .97); border-bottom: 1px solid transparent; transition: border-color .2s, box-shadow .2s; }
 .header.is-scrolled { border-bottom-color: var(--line); box-shadow: 0 4px 20px rgba(19, 32, 74, .06); }
 .header-inner { display: flex; align-items: center; gap: 24px; height: 76px; }
 .logo { display: inline-flex; align-items: center; gap: 10px; text-decoration: none; color: var(--navy); font-size: 1.45rem; font-weight: 600; letter-spacing: -.03em; }
@@ -132,6 +136,7 @@ code { background: var(--sun-soft); padding: .1em .35em; border-radius: 4px; fon
   .header-actions { margin-left: auto; }
 }
 @media (min-width: 1061px) { .mobile-nav { display: none !important; } }
+@media (max-width: 640px) { .header-inner { height: 64px; } .logo-mark { width: 34px; height: 34px; } .menu-toggle { width: 42px; height: 42px; } html { scroll-padding-top: 80px; } }
 
 /* ---------- Sections ---------- */
 .section { padding: clamp(56px, 8vw, 104px) 0; }
@@ -154,9 +159,9 @@ code { background: var(--sun-soft); padding: .1em .35em; border-radius: 4px; fon
 @media (max-width: 640px) { .grid-2, .grid-3, .grid-4 { grid-template-columns: 1fr; } }
 
 /* Horizontal scroll rail on small screens (UK sites do this a lot) */
-.rail { display: grid; gap: 20px; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-width: thin; }
+.rail { display: grid; gap: 20px; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr); overflow-x: auto; scroll-snap-type: x proximity; overscroll-behavior-x: contain; padding-bottom: 12px; scrollbar-width: thin; }
 .rail > * { scroll-snap-align: start; }
-@media (max-width: 760px) { .rail { grid-auto-columns: 82%; margin-right: -16px; padding-right: 16px; } }
+@media (max-width: 760px) { .rail { grid-auto-columns: 82%; margin-right: -16px; padding-right: 16px; scroll-snap-type: x mandatory; } }
 
 /* ---------- Cards ---------- */
 .card { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden; border: 1px solid rgba(19, 32, 74, .05); }
@@ -168,6 +173,12 @@ a.card:hover h3 { color: var(--brand-dark); }
 .media { position: relative; overflow: hidden; background: linear-gradient(135deg, var(--navy-2), var(--brand) 140%); }
 .media img { width: 100%; height: 100%; object-fit: cover; transition: transform .5s; }
 .media img.is-broken { visibility: hidden; }
+/* Soft neutral placeholder while a photo is still loading (the brand gradient stays for missing photos) */
+.media:has(> img[loading="lazy"]:not(.is-loaded):not(.is-broken)) { background: #ece7df; }
+/* Photos fade in gently once loaded instead of popping in */
+img[loading="lazy"]:not(.is-loaded) { opacity: 0; }
+img[loading="lazy"].is-loaded { animation: img-in .45s ease-out; }
+@keyframes img-in { from { opacity: 0; } }
 a.card:hover .media img { transform: scale(1.04); }
 .ratio-16x10 { aspect-ratio: 16 / 10; }
 .ratio-4x3 { aspect-ratio: 4 / 3; }
@@ -515,10 +526,29 @@ a.card:hover .media img { transform: scale(1.04); }
 .cookie-inner { background: #fff; border-radius: 18px; box-shadow: var(--shadow-lg); border: 1px solid var(--line); padding: 18px 22px; display: flex; align-items: center; gap: 20px; max-width: 880px; flex-wrap: wrap; }
 .cookie-inner p { margin: 0; flex: 1 1 360px; font-size: .95rem; }
 .cookie-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+@media (max-width: 640px) {
+  .cookie { left: 10px; right: 10px; bottom: 10px; }
+  .cookie-inner { padding: 14px 16px; gap: 12px; border-radius: 16px; }
+  .cookie-inner p { flex-basis: 100%; font-size: .86rem; line-height: 1.45; }
+  .cookie-actions { width: 100%; }
+  .cookie-actions .btn { flex: 1; }
+}
 
-/* ---------- Reveal animation ---------- */
-.reveal { opacity: 0; transform: translateY(18px); transition: opacity .6s ease, transform .6s ease; }
+/* ---------- Reveal animation ----------
+   Short and subtle, and it starts just before a section scrolls into view,
+   so content is already there when you reach it. */
+.reveal { opacity: 0; transform: translateY(10px); transition: opacity .45s ease-out, transform .45s ease-out; }
 .reveal.is-in { opacity: 1; transform: none; }
+
+/* Touch screens: no hover lift or zoom. Otherwise a card you touch while scrolling
+   can jump up and stay "stuck" raised. */
+@media (hover: none) {
+  a.card:hover, .room-card:hover { transform: none; box-shadow: var(--shadow); }
+  a.card:hover .media img, .room-card:hover .room-open img, .video-trigger:hover img, .mosaic-tile:hover img { transform: none; filter: none; }
+  .room-card:hover .room-open-hint { opacity: 0; }
+  .video-trigger:hover .play { transform: translate(-50%, -50%); }
+  .whatsapp-float:hover, .link-arrow:hover .icon { transform: none; }
+}
 @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } }
 
 .center { text-align: center; }

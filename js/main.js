@@ -161,6 +161,8 @@
       toggle.setAttribute("aria-label", open ? "Close menu" : "Open menu");
       toggle.innerHTML = icon(open ? "x" : "menu");
       mnav.hidden = !open;
+      // Fit the menu to the space below the bar, so the last buttons are never cut off
+      if (open) mnav.style.maxHeight = `${window.innerHeight - $(".header-inner").getBoundingClientRect().bottom}px`;
       document.body.classList.toggle("nav-open", open);
     };
     toggle.addEventListener("click", () => setMenu(toggle.getAttribute("aria-expanded") !== "true"));
@@ -1033,11 +1035,14 @@
       els.forEach((el) => el.classList.add("is-in"));
       return;
     }
+    // Reveal a block just before it scrolls into view. Anything already above the screen
+    // (e.g. the browser restored your scroll position) shows straight away, so nothing
+    // fades in from below while you scroll back up.
     const io = new IntersectionObserver((entries) => {
       entries.forEach((en) => {
-        if (en.isIntersecting) { en.target.classList.add("is-in"); io.unobserve(en.target); }
+        if (en.isIntersecting || en.boundingClientRect.top < 0) { en.target.classList.add("is-in"); io.unobserve(en.target); }
       });
-    }, { rootMargin: "0px 0px -60px 0px" });
+    }, { rootMargin: "0px 0px 12% 0px" });
     els.forEach((el) => io.observe(el));
   }
 
@@ -1057,6 +1062,14 @@
     if (e.target.tagName === "IMG") e.target.classList.add("is-broken");
   }, true);
 
+  /* Photos fade in once loaded (see img[loading="lazy"] in styles.css) */
+  document.addEventListener("load", (e) => {
+    if (e.target.tagName === "IMG") e.target.classList.add("is-loaded");
+  }, true);
+  const markLoadedImages = () => $$('img[loading="lazy"]').forEach((im) => {
+    if (im.complete) im.classList.add(im.naturalWidth ? "is-loaded" : "is-broken");
+  });
+
   /* ---------------- Boot ---------------- */
   renderHeader();
   renderFooter();
@@ -1065,4 +1078,5 @@
   setupRoomGallery();
   cookieBanner();
   reveal();
+  markLoadedImages();
 })();
